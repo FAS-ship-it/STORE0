@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FAS Store - نموذج</title>
+  <style>
+    :root{
+      --bg:#0b0b0b;--card:#141414;--muted:#1c1c1c;--accent:#e11b1b;--text:#fafafa;--sub:#c7c7c7;--ok:#16a34a;--warn:#f59e0b;
+      --radius:18px;--shadow:0 10px 30px rgba(0,0,0,.25)
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,"Noto Naskh Arabic",Tahoma,Arial;background:var(--bg);color:var(--text)}
+    a{color:inherit;text-decoration:none}
+    .container{max-width:1200px;margin:0 auto;padding:16px}
+
+    /* NAV */
+    .nav{position:sticky;top:0;z-index:50;background:rgba(11,11,11,.8);backdrop-filter:blur(6px);border-bottom:1px solid #222}
+    .nav-inner{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 0}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800}
+    .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+    .nav-links{display:flex;gap:8px;flex-wrap:wrap}
+    .btn{background:#1a1a1a;border:1px solid #2a2a2a;padding:10px 14px;border-radius:12px;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:8px}
+    .btn:hover{transform:translateY(-1px);border-color:#3a3a3a}
+    .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+    .btn.ghost{background:transparent;border-color:#2a2a2a}
+    .cart-count{background:#222;border:1px solid #333;padding:2px 8px;border-radius:999px;font-size:12px}
+
+    /* HERO */
+    .hero{padding:34px 0 10px}
+    .banner{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+    .card{background:linear-gradient(180deg,#121212,#0e0e0e);border:1px solid #222;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+    .card .pad{padding:18px}
+    .title{font-size:28px;margin:0 0 8px}
+    .sub{color:var(--sub)}
+
+    /* SECTIONS */
+    section{scroll-margin-top:90px}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin:18px 0}
+
+    /* FILTERS */
+    .chips{display:flex;gap:8px;flex-wrap:wrap}
+    .chip{padding:8px 12px;border:1px solid #2a2a2a;background:#101010;border-radius:999px;cursor:pointer}
+    .chip.active{background:#1a1a1a;border-color:#444}
+
+    /* GRID */
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+    @media (max-width:900px){.banner{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:520px){.grid{grid-template-columns:1fr}}
+
+    /* PRODUCT */
+    .product{display:flex;flex-direction:column;gap:10px}
+    .thumb{aspect-ratio:3/4;background:#0f0f0f url("https://images.unsplash.com/photo-1606112219348-204d7d8b94ee?q=80&w=600&auto=format&fit=crop");background-size:cover;background-position:center;border-radius:14px;border:1px solid #222}
+    .thumb-wrap{position:relative}
+    .badge{position:absolute;inset:auto auto 12px 12px;background:#0b0b0bcc;border:1px solid #2a2a2a;color:#fff;padding:6px 10px;border-radius:999px;font-size:12px}
+    .price{font-weight:700}
+
+    /* MODALS */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:100}
+    .modal.open{display:flex}
+    .modal .box{background:var(--card);border:1px solid #262626;border-radius:16px;min-width:320px;max-width:640px;width:100%;box-shadow:var(--shadow)}
+    .modal .box .hd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #262626}
+    .modal .box .bd{padding:14px;display:grid;gap:12px}
+    .field{display:grid;gap:6px}
+    .field input,.field select,.field textarea{background:#0d0d0d;border:1px solid #262626;color:#fff;border-radius:10px;padding:10px}
+    .tabs{display:flex;border:1px solid #262626;border-radius:12px;overflow:hidden}
+    .tab{flex:1;text-align:center;padding:10px;font-weight:600;background:#101010;cursor:pointer}
+    .tab.active{background:#1a1a1a;color:#fff}
+
+    .footer{margin:36px 0 24px;color:#9a9a9a;text-align:center;font-size:14px}
+
+    /* FLOAT WHATSAPP */
+    .wa{position:fixed;left:16px;bottom:16px;z-index:60;background:#25D366;color:#fff;padding:12px 14px;border-radius:999px;border:0;box-shadow:var(--shadow)}
+  </style>
+</head>
+<body>
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="container nav-inner">
+      <div class="brand"><span class="dot"></span> FAS</div>
+      <div class="nav-links">
+        <a class="btn" href="#products">المنتجات</a>
+        <a class="btn" href="#offers">العروض</a>
+        <button class="btn" id="open-language">اللغة/العملة</button>
+        <button class="btn" id="open-login">تسجيل الدخول</button>
+        <a class="btn ghost" href="#faq">الأسئلة الشائعة</a>
+        <button class="btn" id="open-cart">السلة <span id="cartCount" class="cart-count">0</span></button>
+        <!-- يظهر بعد دخول الإدارة -->
+        <button class="btn primary" id="open-admin" style="display:none">لوحة التحكم</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero container">
+    <div class="banner">
+      <div class="card pad">
+        <h1 class="title">مرحباً بك في FAS</h1>
+        <p class="sub">واجهة متجر جاهزة: منتجات، سلة، دفع تجريبي، تسجيل دخول عميل وإدارة، مع إدارة منتجات من داخل الموقع.</p>
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <a class="btn primary" href="#products">ابدأ التسوق</a>
+          <a class="btn" href="#offers">شاهد العروض</a>
+        </div>
+      </div>
+      <div class="card pad">
+        <h3 style="margin:0 0 6px">تنبيه</h3>
+        <p class="sub" style="margin:0">الكود تجريبي للواجهة فقط – اربطه بباك-إند للدفع الحقيقي.</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- PRODUCTS -->
+  <section id="products" class="container">
+    <div class="section-head">
+      <h2 style="margin:0">المنتجات</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="chips" id="cats"></div>
+        <select id="currencySel" class="btn" style="padding:8px 10px">
+          <option value="SAR">ريال سعودي (SAR)</option>
+          <option value="USD">دولار (USD)</option>
+          <option value="EUR">يورو (EUR)</option>
+        </select>
+        <input id="search" class="btn" placeholder="ابحث عن منتج" style="padding:10px 12px;min-width:220px"/>
+      </div>
+    </div>
+    <div id="productsGrid" class="grid"></div>
+  </section>
+
+  <!-- OFFERS -->
+  <section id="offers" class="container">
+    <div class="section-head"><h2 style="margin:0">العروض</h2></div>
+    <div class="card pad"><p class="sub">خصومات ترحيبية على منتجات مختارة. يمكنك تعديل هذا القسم من الكود.</p></div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="container">
+    <div class="section-head"><h2 style="margin:0">الأسئلة الشائعة</h2></div>
+    <div class="card pad">
+      <p class="sub">يمكنك وضع سياسة التسليم والاسترجاع هنا.</p>
+    </div>
+  </section>
+
+  <footer class="footer container">© 2025 FAS - واجهة متجر تجريبية قابلة للتعديل</footer>
+
+  <!-- MODAL: Language/Currency -->
+  <div class="modal" id="langModal" aria-hidden="true">
+    <div class="box">
+      <div class="hd"><strong>اللغة/العملة</strong><button class="btn" id="close-language">إغلاق</button></div>
+      <div class="bd">
+        <div class="field"><label>اللغة</label>
+          <select id="langSel"><option value="ar">العربية</option><option value="en">English</option></select>
+        </div>
+        <div class="field"><label>العملة</label>
+          <select id="modalCurrency">
+            <option value="SAR">ريال سعودي (SAR)</option>
+            <option value="USD">دولار (USD)</option>
+            <option value="EUR">يورو (EUR)</option>
+          </select>
+        </div>
+        <button class="btn primary" id="saveLang">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Login -->
+  <div class="modal" id="loginModal" aria-hidden="true">
+    <div class="box">
+      <div class="hd"><strong>تسجيل الدخول</strong><button class="btn" id="close-login">إغلاق</button></div>
+      <div class="bd">
+        <div class="tabs" role="tablist">
+          <div class="tab active" data-tab="customer">عميل</div>
+          <div class="tab" data-tab="admin">إدارة</div>
+        </div>
+        <!-- عميل -->
+        <form id="customerForm" class="field" style="margin-top:10px">
+          <label>الاسم الكامل</label><input id="cName" placeholder="اسمك الثلاثي" required>
+          <label>رمز الدولة + رقم الجوال</label>
+          <div style="display:flex;gap:6px">
+            <select id="cCode">
+              <option value="+966">+966 السعودية</option>
+              <option value="+971">+971 الإمارات</option>
+              <option value="+965">+965 الكويت</option>
+              <option value="+973">+973 البحرين</option>
+              <option value="+974">+974 قطر</option>
+              <option value="+20">+20 مصر</option>
+            </select>
+            <input id="cPhone" type="tel" placeholder="5xxxxxxxx" pattern="[0-9]{8,10}" required>
+          </div>
+          <label>تاريخ الميلاد</label><input id="cBirth" type="date" required>
+          <button class="btn primary" type="submit">دخول العميل</button>
+        </form>
+        <!-- إدارة -->
+        <form id="adminForm" class="field" style="margin-top:10px;display:none">
+          <label>كلمة مرور الإدارة</label>
+          <input id="adminPass" type="password" placeholder="••••••••" required/>
+          <button class="btn primary" type="submit">دخول الإدارة</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Cart / Checkout -->
+  <div class="modal" id="cartModal" aria-hidden="true">
+    <div class="box">
+      <div class="hd"><strong>سلة التسوق</strong><button class="btn" id="close-cart">إغلاق</button></div>
+      <div class="bd">
+        <div id="cartItems" class="field" style="gap:10px"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <strong>الإجمالي:</strong> <span id="cartTotal">0</span>
+        </div>
+        <hr style="border-color:#333">
+        <form id="payForm" class="field">
+          <label>اسم حامل البطاقة</label><input id="cardName" required>
+          <label>رقم البطاقة (16 رقم)</label>
+          <input id="cardNumber" inputmode="numeric" maxlength="16" pattern="[0-9]{16}" placeholder="1234123412341234" required>
+          <div style="display:flex;gap:6px">
+            <div class="field" style="flex:1"><label>MM/YY</label><input id="cardExp" placeholder="12/27" required></div>
+            <div class="field" style="flex:1"><label>CVC</label><input id="cardCvc" inputmode="numeric" maxlength="4" pattern="[0-9]{3,4}" placeholder="123" required></div>
+          </div>
+          <button class="btn primary" type="submit">ادفع الآن</button>
+          <p class="sub">* دفع تجريبي فقط.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Admin Panel -->
+  <div class="modal" id="adminModal" aria-hidden="true">
+    <div class="box">
+      <div class="hd"><strong>لوحة تحكم الإدارة</strong><button class="btn" id="close-admin">إغلاق</button></div>
+      <div class="bd">
+        <div class="field">
+          <label>إضافة/تعديل منتج</label>
+          <input id="pId" type="hidden">
+          <input id="pTitle" placeholder="اسم المنتج">
+          <div style="display:flex;gap:6px">
+            <input id="pPriceSAR" type="number" placeholder="السعر SAR" style="flex:1">
+            <select id="pCat" style="flex:1">
+              <option value="عام">عام</option>
+              <option value="COD">COD</option>
+              <option value="Fortnite">Fortnite</option>
+              <option value="بطاقات">بطاقات</option>
+            </select>
+          </div>
+          <input id="pTag" placeholder="وصف قصير/شارة (مثال: تسليم فوري)">
+          <input id="pImg" placeholder="رابط صورة (اختياري)">
+          <button class="btn primary" id="saveProduct">حفظ المنتج</button>
+        </div>
+        <hr style="border-color:#333">
+        <h4 style="margin:0">قائمة المنتجات</h4>
+        <div id="adminList" class="field" style="gap:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOAT WHATSAPP -->
+  <a class="wa" href="https://wa.me/966500000000" target="_blank" rel="noopener">تواصل واتساب</a>
+
+  <script>
+    /* ====== بيانات مبدئية ====== */
+    const ADMIN_PASSWORD = 'FAS_STOR';
+    const DEFAULT_PRODUCTS = [
+      {id:1, title:"Call of Duty - Bot Lobby", cat:"COD", price:{SAR:79,USD:21,EUR:19}, tag:"غير فعال", img:""},
+      {id:2, title:"Call of Duty - RADAR شهر", cat:"COD", price:{SAR:179,USD:48,EUR:44}, tag:"تسليم فوري", img:""},
+      {id:3, title:"hack cod - خارجي", cat:"COD", price:{SAR:1,USD:1,EUR:1}, tag:"نفدت الكمية", img:""},
+      {id:4, title:"Fortnite - Chair يوم", cat:"Fortnite", price:{SAR:45,USD:12,EUR:11}, tag:"اشتراك يوم", img:""}
+    ];
+    const CATS = ["الكل","COD","Fortnite","بطاقات","عام"];
+
+    /* ====== حالة الجلسة ====== */
+    let isCustomer = false;
+    let isAdmin = false;
+    let currency = localStorage.getItem('currency') || 'SAR';
+    let products = JSON.parse(localStorage.getItem('products')||'null') || DEFAULT_PRODUCTS;
+    let cart = JSON.parse(localStorage.getItem('cart')||'[]');
+
+    /* ====== عناصر DOM ====== */
+    const grid = document.getElementById('productsGrid');
+    const currencySel = document.getElementById('currencySel');
+    const search = document.getElementById('search');
+    const catsWrap = document.getElementById('cats');
+    const openLang = document.getElementById('open-language');
+    const langModal = document.getElementById('langModal');
+    const modalCurrency = document.getElementById('modalCurrency');
+    const closeLang = document.getElementById('close-language');
+    const saveLang = document.getElementById('saveLang');
+
+    const loginModal = document.getElementById('loginModal');
+    const openLogin = document.getElementById('open-login');
+    const closeLogin = document.getElementById('close-login');
+    const customerForm = document.getElementById('customerForm');
+    const adminForm = document.getElementById('adminForm');
+
+    const cartModal = document.getElementById('cartModal');
+    const openCart = document.getElementById('open-cart');
+    const closeCart = document.getElementById('close-cart');
+    const cartItems = document.getElementById('cartItems');
+    const cartTotal = document.getElementById('cartTotal');
+    const payForm = document.getElementById('payForm');
+    const cartCount = document.getElementById('cartCount');
+
+    const adminBtn = document.getElementById('open-admin');
+    const adminModal = document.getElementById('adminModal');
+    const closeAdmin = document.getElementById('close-admin');
+    const pId = document.getElementById('pId');
+    const pTitle = document.getElementById('pTitle');
+    const pPriceSAR = document.getElementById('pPriceSAR');
+    const pCat = document.getElementById('pCat');
+    const pTag = document.getElementById('pTag');
+    const pImg = document.getElementById('pImg');
+    const saveProduct = document.getElementById('saveProduct');
+    const adminList = document.getElementById('adminList');
+
+    /* ====== مساعدات ====== */
+    function openPopup(el){ el.classList.add('open'); }
+    function closePopup(el){ el.classList.remove('open'); }
+    function persist(){ localStorage.setItem('products', JSON.stringify(products)); }
+    function money(p){ return currency==='SAR' ? p.SAR : (currency==='USD'? p.USD : p.EUR); }
+    function convertFromSAR(sar){ return {SAR: +sar, USD: +(sar/3.75).toFixed(2), EUR: +(sar/4).toFixed(2)}; }
+    function setCartCount(){ cartCount.textContent = cart.reduce((a,i)=>a+i.qty,0); }
+
+    /* ====== فلاتر التصنيفات ====== */
+    let activeCat = "الكل";
+    function renderCats(){
+      catsWrap.innerHTML = '';
+      CATS.forEach(c=>{
+        const chip = document.createElement('button');
+        chip.className = 'chip'+(c===activeCat?' active':'');
+        chip.textContent = c;
+        chip.onclick = ()=>{ activeCat=c; render(); };
+        catsWrap.appendChild(chip);
+      });
+    }
+
+    /* ====== عرض المنتجات ====== */
+    function render(){
+      currencySel.value = currency;
+      const term = (search.value||'').toLowerCase();
+      grid.innerHTML='';
+      products
+        .filter(p => (activeCat==="الكل"||p.cat===activeCat) && p.title.toLowerCase().includes(term))
+        .forEach(p=>{
+          const card = document.createElement('div');
+          card.className='card product pad';
+          const img = p.img && p.img.trim().length ? p.img : "https://images.unsplash.com/photo-1606112219348-204d7d8b94ee?q=80&w=600&auto=format&fit=crop";
+          card.innerHTML = `
+            <div class="thumb-wrap">
+              <div class="thumb" style="background-image:url('${img}')"></div>
+              <span class="badge">${p.tag||''}</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div style="font-weight:700">${p.title}</div>
+              <div class="price">${money(p.price)} <span class="sub" style="font-weight:600">${currency}</span></div>
+            </div>
+            <button class="btn primary">أضف للسلة +</button>
+          `;
+          card.querySelector('.btn.primary').onclick = ()=> addToCart(p.id);
+          grid.appendChild(card);
+        });
+    }
+
+    /* ====== سلة ====== */
+    function addToCart(id){
+      if(!isCustomer && !isAdmin){ // لازم يسجل دخول
+        openPopup(loginModal);
+        return;
+      }
+      const idx = cart.findIndex(i=>i.id===id);
+      if(idx>-1) cart[idx].qty += 1;
+      else cart.push({id, qty:1});
+      localStorage.setItem('cart', JSON.stringify(cart));
+      setCartCount();
+    }
+    function renderCart(){
+      cartItems.innerHTML='';
+      let total = 0;
+      cart.forEach(item=>{
+        const p = products.find(x=>x.id===item.id);
+        if(!p) return;
+        const price = money(p.price);
+        total += price*item.qty;
+        const row = document.createElement('div');
+        row.style.display='flex'; row.style.gap='8px'; row.style.alignItems='center'; row.style.justifyContent='space-between';
+        row.innerHTML = `
+          <span>${p.title}</span>
+          <span>x${item.qty}</span>
+          <span>${(price*item.qty).toFixed(2)} ${currency}</span>
+          <button class="btn" aria-label="حذف">حذف</button>
+        `;
+        row.querySelector('button').onclick = ()=>{
+          cart = cart.filter(c=> !(c.id===item.id));
+          localStorage.setItem('cart', JSON.stringify(cart));
+          setCartCount();
+          renderCart();
+        };
+        cartItems.appendChild(row);
+      });
+      cartTotal.textContent = total.toFixed(2) + ' ' + currency;
+    }
+
+    /* ====== إدارة ====== */
+    function fillAdminList(){
+      adminList.innerHTML='';
+      products.forEach(p=>{
+        const line = document.createElement('div');
+        line.style.display='flex'; line.style.justifyContent='space-between'; line.style.alignItems='center';
+        line.innerHTML = `
+          <span>${p.title} — ${p.cat} — ${p.price.SAR} SAR</span>
+          <span style="display:flex;gap:6px">
+            <button class="btn" data-act="edit">تعديل</button>
+            <button class="btn" data-act="del">حذف</button>
+          </span>
+        `;
+        line.querySelector('[data-act="edit"]').onclick = ()=>{
+          pId.value = p.id;
+          pTitle.value = p.title;
+          pPriceSAR.value = p.price.SAR;
+          pCat.value = p.cat;
+          pTag.value = p.tag||'';
+          pImg.value = p.img||'';
+          window.scrollTo({top:0,behavior:'smooth'});
+        };
+        line.querySelector('[data-act="del"]').onclick = ()=>{
+          products = products.filter(x=>x.id!==p.id);
+          persist(); render(); fillAdminList();
+        };
+        adminList.appendChild(line);
+      });
+    }
+
+    /* ====== أحداث عامة ====== */
+    // لغة/عملة
+    openLang.onclick = ()=> openPopup(langModal);
+    closeLang.onclick = ()=> closePopup(langModal);
+    saveLang.onclick = ()=>{
+      currency = document.getElementById('modalCurrency').value;
+      localStorage.setItem('currency', currency);
+      render(); closePopup(langModal);
+    };
+    currencySel.onchange = (e)=>{ currency = e.target.value; localStorage.setItem('currency', currency); render(); };
+
+    // بحث/فئات
+    search.oninput = render;
+
+    // تسجيل الدخول
+    openLogin.onclick = ()=> openPopup(loginModal);
+    closeLogin.onclick = ()=> closePopup(loginModal);
+
+    document.querySelectorAll('.tab').forEach(tab=>{
+      tab.addEventListener('click',()=>{
+        document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+        tab.classList.add('active');
+        const k=tab.dataset.tab;
+        customerForm.style.display= (k==='customer')?'grid':'none';
+        adminForm.style.display= (k==='admin')?'grid':'none';
+      });
+    });
+
+    customerForm.onsubmit = (e)=>{
+      e.preventDefault();
+      // تحقق بسيط
+      const name = document.getElementById('cName').value.trim();
+      const phone = document.getElementById('cPhone').value.trim();
+      const birth = document.getElementById('cBirth').value;
+      if(!name || !phone || !birth){ alert('الرجاء تعبئة كل الحقول'); return; }
+      isCustomer = true;
+      closePopup(loginModal);
+      alert('تم تسجيل دخول العميل');
+    };
+
+    adminForm.onsubmit = (e)=>{
+      e.preventDefault();
+      const pass = document.getElementById('adminPass').value;
+      if(pass === ADMIN_PASSWORD){
+        isAdmin = true;
+        isCustomer = true; // الإدارة تقدر تشتري أيضاً
+        adminBtn.style.display = 'inline-flex';
+        closePopup(loginModal);
+        alert('تم تسجيل دخول الإدارة');
+      }else{
+        alert('كلمة المرور غير صحيحة');
+      }
+    };
+
+    // سلة
+    openCart.onclick = ()=>{ openPopup(cartModal); renderCart(); };
+    closeCart.onclick = ()=> closePopup(cartModal);
+
+    payForm.onsubmit = (e)=>{
+      e.preventDefault();
+      const num = document.getElementById('cardNumber').value.trim();
+      if(!/^\d{16}$/.test(num)){ alert('رقم البطاقة يجب أن يكون 16 رقم'); return; }
+      alert('تم الدفع (تجريبي) ✅');
+      cart = []; localStorage.setItem('cart', JSON.stringify(cart)); setCartCount(); closePopup(cartModal);
+    };
+
+    // لوحة تحكم
+    adminBtn.onclick = ()=>{ openPopup(adminModal); fillAdminList(); };
+    closeAdmin.onclick = ()=> closePopup(adminModal);
+
+    saveProduct.onclick = ()=>{
+      const id = pId.value ? +pId.value : Date.now();
+      const title = pTitle.value.trim();
+      const sar = +pPriceSAR.value;
+      const cat = pCat.value;
+      const tag = pTag.value.trim();
+      const img = pImg.value.trim();
+      if(!title || !sar){ alert('أدخل الاسم والسعر'); return; }
+      const existing = products.find(x=>x.id===id);
+      if(existing){
+        existing.title = title;
+        existing.cat = cat;
+        existing.price = convertFromSAR(sar);
+        existing.tag = tag;
+        existing.img = img;
+      }else{
+        products.push({id, title, cat, price:convertFromSAR(sar), tag, img});
+      }
+      pId.value=''; pTitle.value=''; pPriceSAR.value=''; pTag.value=''; pImg.value='';
+      persist(); render(); fillAdminList();
+      alert('تم الحفظ');
+    };
+
+    /* ====== تشغيل أولي ====== */
+    // عرض الفئات
+    renderCats();
+    // تعيين العملة المحفوظة
+    currencySel.value = currency;
+    // رسم المنتجات
+    render();
+    // عداد السلة
+    setCartCount();
+  </script>
+</body>
+</html>
